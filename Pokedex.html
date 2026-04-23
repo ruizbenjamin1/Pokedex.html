@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi Pokedex</title>
+  <style>
+    body {
+      background-color: #f0f0f0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      color: red;
+    }
+
+    input {
+      padding: 8px;
+      font-size: 16px;
+      margin: 10px;
+      width: 200px;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      display: inline-block;
+      background-color: white;
+      border: 2px solid black;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    #resultado img {
+      width: 150px;
+    }
+
+    #resultado h2 {
+      text-transform: capitalize;
+    }
+
+    #error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mi Pokedex</h1>
+
+  <p>Escribe el nombre o numero de un pokemon:</p>
+  <input type="text" id="inputPokemon" placeholder="ejemplo:Pikachu">
+  <button onclick="buscarPokemon()">Buscar</button>
+
+  <div id="error"></div>
+
+  <div id="resultado" style="display:none">
+    <img id="imagen" src="" alt="imagen del pokemon">
+    <h2 id="nombre"></h2>
+    <p id="numero"></p>
+    <p id="tipo"></p>
+    <p id="altura"></p>
+    <p id="peso"></p>
+  </div>
+
+  <script>
+    function buscarPokemon() {
+      var nombre = document.getElementById("inputPokemon").value.toLowerCase().trim();
+
+      if (nombre == "") {
+        alert("Escribe algo");
+        return;
+      }
+
+      document.getElementById("error").innerText = "";
+      document.getElementById("resultado").style.display = "none";
+
+      fetch("https://pokeapi.co/api/v2/pokemon/" + nombre)
+        .then(function(respuesta) {
+          if (!respuesta.ok) {
+            throw new Error("Pokemon no encontrado");
+          }
+          return respuesta.json();
+        })
+        .then(function(data) {
+          document.getElementById("imagen").src = data.sprites.front_default;
+          document.getElementById("nombre").innerText = data.name;
+          document.getElementById("numero").innerText = "Numero: " + data.id;
+          document.getElementById("tipo").innerText = "Tipo: " + data.types[0].type.name;
+          document.getElementById("altura").innerText = "Altura: " + data.height * 10 + " cm";
+          document.getElementById("peso").innerText = "Peso: " + data.weight / 10 + " kg";
+          document.getElementById("resultado").style.display = "inline-block";
+        })
+        .catch(function(error) {
+          document.getElementById("error").innerText = "No se encontro ese pokemon, intenta de nuevo";
+        });
+    }
+  </script>
+
+</body>
+</html>
